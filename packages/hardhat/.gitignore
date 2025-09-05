@@ -22,9 +22,11 @@ cache-zk
 
 # deployments
 deployments/localhost
+deployments/sepolia
 
 # typescript
 *.tsbuildinfo
 
 # other
 temp
+.env
