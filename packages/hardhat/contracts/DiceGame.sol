@@ -20,6 +20,18 @@ contract DiceGame {
         prize = ((address(this).balance * 10) / 100);
     }
 
+    /**
+     *
+     * 区块哈希值(blockhash)可预测
+     *
+     * blockhash(block.number - 1)是上一个区块的哈希值，这个值对于矿工和其他观察者来说是已知的
+     * 矿工可以通过控制交易的打包来操纵结果
+     * 输入参数可观察
+     *
+     * 所有输入参数都是公开可见的：
+     * address(this)是固定不变的合约地址
+     * nonce是公开的状态变量，每次调用后递增
+     */
     function rollTheDice() public payable {
         if (msg.value < 0.002 ether) {
             revert NotEnoughEther();
@@ -37,11 +49,11 @@ contract DiceGame {
         emit Roll(msg.sender, msg.value, roll);
 
         if (roll > 5) {
-            return;
+            revert("Dice Game Roll Failed");
         }
 
         uint256 amount = prize;
-        (bool sent, ) = msg.sender.call{ value: amount }("");
+        (bool sent,) = msg.sender.call{value: amount}("");
         require(sent, "Failed to send Ether");
 
         resetPrize();
